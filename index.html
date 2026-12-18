@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10264a">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./icone-180.png">
+<link rel="icon" href="./icone-192.png">
+<title>Tilāwa · Accès personnel</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding:22px 14px;background:radial-gradient(ellipse at 70% 0,#213f6a,transparent 62%),#081426;color:#eef4ff;font:16px/1.55 system-ui,sans-serif}
+main{max-width:446px;width:100%;padding:clamp(20px,6vw,36px);background:#10264a;border:1px solid #ffffff24;box-shadow:0 16px 65px #02091555;border-radius:26px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:26px}img{width:62px;height:62px;margin-left:-9px}
+h1{font:normal 38px Georgia,serif;margin:0}small{font-size:11px;letter-spacing:2px;color:#efbe72;font-weight:bold}
+p{margin:6px 0 18px;color:#c6d5eb;font-size:14px}label{font-weight:600;display:block;margin:18px 0 6px}
+input,button{font:inherit;border-radius:12px;border:1px solid #476286;min-height:48px;max-width:100%;color:white}
+#code{padding:12px;background:#0a1c38;display:block;width:100%;font:16px monospace}button{width:100%;background:#f2c47c;color:#142848;font-weight:bold;border:none;cursor:pointer}
+button:disabled{opacity:.6}input:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid #f2c47c;outline-offset:3px}
+.check{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:400;margin:14px 0 20px}input[type=checkbox]{accent-color:#eaba6a;width:19px;min-height:19px;margin:0}
+#msg{color:#ffdf9f;margin:12px 0}#msg:empty{margin:0}details{border-top:1px solid #ffffff2b;margin-top:22px;padding-top:15px}summary{font-size:14px;cursor:pointer}details p{margin:10px 0 0}a{color:#f1cd92}
+</style>
+</head><body>
+<main>
+<header><img src="./icone-192.png" alt=""><div><small>ACCÈS PERSONNEL</small><h1>Tilāwa</h1></div></header>
+<form id="gate" autocomplete="off">
+<label for="code">Code d’accès</label>
+<p>Sur votre PC, ouvrez <strong>Mon-acces-Tilawa.cmd</strong> dans le dossier Tilawa_Al-Ikhlas.</p>
+<input id="code" required type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="7 groupes de 4 caractères" maxlength="64">
+<label class="check"><input id="keep" type="checkbox">Mémoriser sur mon appareil personnel</label>
+<button type="submit">Ouvrir Tilāwa</button>
+</form>
+<p role="status" id="msg"></p>
+<details><summary>Installer sur mon téléphone</summary>
+<p><strong>Android</strong> · Dans le menu de Chrome, choisissez Installer ou Ajouter à l’écran d’accueil.</p>
+<p><strong>iPhone et iPad</strong> · Dans Safari, touchez Partager puis Sur l’écran d’accueil. Activez Ouvrir comme app web si proposé.</p>
+<p>Ouvrez ensuite l’icône en ligne et saisissez votre code. Attendez la confirmation du mode hors connexion dans les paramètres de l’application.</p>
+</details>
+<details><summary>Confidentialité et accès</summary><p>Le code déchiffre l’application sur cet appareil. Il est distinct de la phrase secrète de vos sauvegardes. Ne le partagez pas. La mémorisation permet aux personnes qui utilisent ce profil d’ouvrir Tilāwa.</p><p><a href="./?oublier">Oublier l’accès mémorisé</a></p></details>
+</main>
+<script>
+(()=>{
+ const form=document.querySelector('#gate'),field=document.querySelector('#code'),msg=document.querySelector('#msg');
+ const base=new URL('./',location.href);
+ const service=async()=>{if(navigator.serviceWorker)await navigator.serviceWorker.register(new URL('sw.js',base),{updateViaCache:'none'})};
+ service().catch(()=>{});
+ const vault=async(op,key)=>{
+  const db=await new Promise((resolve,reject)=>{
+   const r=indexedDB.open('TilawaAccessV1',1);
+   r.onupgradeneeded=()=>r.result.createObjectStore('access');
+   r.onerror=()=>reject(r.error);r.onsuccess=()=>resolve(r.result)
+  });
+  try{return await new Promise((resolve,reject)=>{
+   const tx=db.transaction('access',op==='read'?'readonly':'readwrite'),s=tx.objectStore('access');
+   const req=op==='read'?s.get(base.pathname):op==='keep'?s.put(key,base.pathname):s.delete(base.pathname);
+   tx.oncomplete=()=>resolve(req.result);tx.onabort=()=>reject(tx.error)
+  })}finally{db.close()}
+ };
+ let busy=false;
+ async function enter(key,keep){
+  if(busy)return;
+  busy=true;form.querySelector('button').disabled=true;msg.textContent='Ouverture de votre bibliothèque…';
+  let fail='Téléchargement impossible. Vérifiez la connexion puis réessayez.';
+  try{
+   const r=await fetch(new URL('tilawa.bin',base),{cache:'no-store',credentials:'omit'});
+   if(!r.ok)throw Error();
+   const bytes=new Uint8Array(await r.arrayBuffer());
+   fail='Le code ou le fichier est incorrect. Vérifiez les sept groupes de caractères.';
+   const zipped=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
+   fail='Ce navigateur ne peut pas ouvrir cette version. Essayez une version récente de Safari, Chrome ou Edge.';
+   const html=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+   if(keep)await vault('keep',key).catch(()=>alert('Le navigateur a refusé la mémorisation du code.'));
+   field.value='';
+   document.open();document.write(html);document.close()
+  }catch{msg.textContent=fail;form.querySelector('button').disabled=false;busy=false}
+ }
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  const text=field.value.toUpperCase().replace(/[\s-]/g,'');
+  if(!/^[A-HJ-NP-Z2-9]{28}$/.test(text)){msg.textContent='Saisissez les 28 caractères du code. Les espaces et tirets sont facultatifs.';return}
+  try{
+   const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+   const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
+   await enter(key,document.querySelector('#keep').checked)
+  }catch{msg.textContent='Ce navigateur ne prend pas en charge le déchiffrement sécurisé.'}
+ };
+ if(new URL(location.href).searchParams.has('oublier')){
+  history.replaceState(null,'',base.href);
+  vault('clear').then(()=>msg.textContent='Accès oublié sur cet appareil. Vos progrès sont conservés.').catch(()=>msg.textContent='Impossible d’effacer l’accès mémorisé.')
+ }else vault('read').then(k=>{if(k)enter(k,false)}).catch(()=>{})
+})();
+</script>
+</body></html>
