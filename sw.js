@@ -1,8 +1,8 @@
 // Seuls les fichiers publics de l’interface locale sont mis en cache.
 // Ne jamais intercepter les MP3, sauvegardes, identifiants ou requêtes WebDAV.
-const assets={"icone-180.png": "7cb6901d068cbdbd75dba3069013c7e601632b6d1ef1cd640ec3f7dd93a05f42", "icone-192.png": "6c1250039dc7578cad2e8b184eeddbeae78efecd2eb56ca38959820ff7840d83", "icone-512.png": "19c16cde1c418d32b68a16ff00db4fe6d90484c6b7b0e811dfaeb457766a4ba2", "index.html": "e2d99c9457e6eae0f9ff1de0243dfdf07b8691694def20268932bcaf53ab2593", "manifest.webmanifest": "25141cf033442c9d6a9f842ab6a334977b7381a742e908d9fe880b6f41e6883b", "tilawa.bin": "fc7b6fa0a87761f1f148a29def0b32ac1f4d051b0ecb8c8daaedd043e86f9a59"};
+const assets={"icone-180.png": "7cb6901d068cbdbd75dba3069013c7e601632b6d1ef1cd640ec3f7dd93a05f42", "icone-192.png": "6c1250039dc7578cad2e8b184eeddbeae78efecd2eb56ca38959820ff7840d83", "icone-512.png": "19c16cde1c418d32b68a16ff00db4fe6d90484c6b7b0e811dfaeb457766a4ba2", "index.html": "e2d99c9457e6eae0f9ff1de0243dfdf07b8691694def20268932bcaf53ab2593", "manifest.webmanifest": "25141cf033442c9d6a9f842ab6a334977b7381a742e908d9fe880b6f41e6883b", "tilawa.bin": "823184ee73e2cfb6681689991a600077adb8b1ba7e3763e322e74cae0dcb6a74"};
 const prefix='tilawa-shell:'+self.registration.scope+':';
-const name=prefix+'4c8dc4c0ff8f727e42da';
+const name=prefix+'8b2ba86581153790d332';
 const base=self.registration.scope;
 self.addEventListener('install',event=>event.waitUntil((async()=>{
  const cache=await caches.open(name);
