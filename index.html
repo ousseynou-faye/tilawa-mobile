@@ -27,18 +27,18 @@ button:disabled{opacity:.6}input:focus-visible,button:focus-visible,summary:focu
 <header><img src="./icone-192.png" alt=""><div><small>ACCÈS PERSONNEL</small><h1>Tilāwa</h1></div></header>
 <form id="gate" autocomplete="off">
 <label for="code">Code d’accès</label>
-<p>Sur votre PC, ouvrez <strong>Mon-acces-Tilawa.cmd</strong> dans le dossier Tilawa_Al-Ikhlas.</p>
+<p>Sur ton PC, ouvre <strong>Mon-acces-Tilawa.cmd</strong> dans le dossier Tilawa_Al-Ikhlas.</p>
 <input id="code" required type="password" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="7 groupes de 4 caractères" maxlength="64">
 <label class="check"><input id="keep" type="checkbox">Mémoriser sur mon appareil personnel</label>
 <button type="submit">Ouvrir Tilāwa</button>
 </form>
 <p role="status" id="msg"></p>
 <details><summary>Installer sur mon téléphone</summary>
-<p><strong>Android</strong> · Dans le menu de Chrome, choisissez Installer ou Ajouter à l’écran d’accueil.</p>
-<p><strong>iPhone et iPad</strong> · Dans Safari, touchez Partager puis Sur l’écran d’accueil. Activez Ouvrir comme app web si proposé.</p>
-<p>Ouvrez ensuite l’icône en ligne et saisissez votre code. Attendez la confirmation du mode hors connexion dans les paramètres de l’application.</p>
+<p><strong>Android</strong> · Dans le menu de Chrome, choisis Installer ou Ajouter à l’écran d’accueil.</p>
+<p><strong>iPhone et iPad</strong> · Dans Safari, touche Partager puis Sur l’écran d’accueil. Active Ouvrir comme app web si proposé.</p>
+<p>Ouvre ensuite l’icône en ligne et saisis ton code. Attends la confirmation du mode hors connexion dans les paramètres de l’application.</p>
 </details>
-<details><summary>Confidentialité et accès</summary><p>Le code déchiffre l’application sur cet appareil. Il est distinct de la phrase secrète de vos sauvegardes. Ne le partagez pas. La mémorisation permet aux personnes qui utilisent ce profil d’ouvrir Tilāwa.</p><p><a href="./?oublier">Oublier l’accès mémorisé</a></p></details>
+<details><summary>Confidentialité et accès</summary><p>Le code déchiffre l’application sur cet appareil. Il est distinct de la phrase secrète de tes sauvegardes. Ne le partage pas. La mémorisation permet aux personnes qui utilisent ce profil d’ouvrir Tilāwa.</p><p><a href="./?oublier">Oublier l’accès mémorisé</a></p></details>
 </main>
 <script>
 (()=>{
@@ -61,15 +61,15 @@ button:disabled{opacity:.6}input:focus-visible,button:focus-visible,summary:focu
  let busy=false;
  async function enter(key,keep){
   if(busy)return;
-  busy=true;form.querySelector('button').disabled=true;msg.textContent='Ouverture de votre bibliothèque…';
-  let fail='Téléchargement impossible. Vérifiez la connexion puis réessayez.';
+  busy=true;form.querySelector('button').disabled=true;msg.textContent='Ouverture de ta bibliothèque…';
+  let fail='Téléchargement impossible. Vérifie la connexion puis réessaie.';
   try{
    const r=await fetch(new URL('tilawa.bin',base),{cache:'no-store',credentials:'omit'});
    if(!r.ok)throw Error();
    const bytes=new Uint8Array(await r.arrayBuffer());
-   fail='Le code ou le fichier est incorrect. Vérifiez les sept groupes de caractères.';
+   fail='Le code ou le fichier est incorrect. Vérifie les sept groupes de caractères.';
    const zipped=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},key,bytes.slice(12));
-   fail='Ce navigateur ne peut pas ouvrir cette version. Essayez une version récente de Safari, Chrome ou Edge.';
+   fail='Ce navigateur ne peut pas ouvrir cette version. Essaie une version récente de Safari, Chrome ou Edge.';
    const html=await new Response(new Blob([zipped]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
    if(keep)await vault('keep',key).catch(()=>alert('Le navigateur a refusé la mémorisation du code.'));
    field.value='';
@@ -79,7 +79,7 @@ button:disabled{opacity:.6}input:focus-visible,button:focus-visible,summary:focu
  form.onsubmit=async e=>{
   e.preventDefault();
   const text=field.value.toUpperCase().replace(/[\s-]/g,'');
-  if(!/^[A-HJ-NP-Z2-9]{28}$/.test(text)){msg.textContent='Saisissez les 28 caractères du code. Les espaces et tirets sont facultatifs.';return}
+  if(!/^[A-HJ-NP-Z2-9]{28}$/.test(text)){msg.textContent='Saisis les 28 caractères du code. Les espaces et tirets sont facultatifs.';return}
   try{
    const bytes=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
    const key=await crypto.subtle.importKey('raw',bytes,'AES-GCM',false,['decrypt']);
@@ -88,7 +88,7 @@ button:disabled{opacity:.6}input:focus-visible,button:focus-visible,summary:focu
  };
  if(new URL(location.href).searchParams.has('oublier')){
   history.replaceState(null,'',base.href);
-  vault('clear').then(()=>msg.textContent='Accès oublié sur cet appareil. Vos progrès sont conservés.').catch(()=>msg.textContent='Impossible d’effacer l’accès mémorisé.')
+  vault('clear').then(()=>msg.textContent='Accès oublié sur cet appareil. Tes progrès sont conservés.').catch(()=>msg.textContent='Impossible d’effacer l’accès mémorisé.')
  }else vault('read').then(k=>{if(k)enter(k,false)}).catch(()=>{})
 })();
 </script>
